@@ -1,26 +1,60 @@
 @import "tailwindcss";
 
+/* Project EL — direction A: warm and calm.
+   Cream paper, deep teal, marigold accents. Coral is reserved for the report action. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --cream: #fbf6ec;
+  --paper: #fffdf8;
+  --ink: #1f2a2a;
+  --muted: #637170;
+  --line: #e8dfcb;
+  --teal: #0f6b6b;
+  --teal-deep: #0b4f52;
+  --teal-soft: #dff0ee;
+  --marigold: #f2a93b;
+  --marigold-soft: #fdf0d6;
+  --coral: #e8553e;
+  --coral-deep: #c9402b;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-teal: var(--teal);
+  --color-teal-deep: var(--teal-deep);
+  --color-teal-soft: var(--teal-soft);
+  --color-marigold: var(--marigold);
+  --color-marigold-soft: var(--marigold-soft);
+  --color-coral: var(--coral);
+  --color-coral-deep: var(--coral-deep);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-heading), Georgia, serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--marigold);
+  outline-offset: 2px;
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(232 85 62 / 0.45); }
+  100% { box-shadow: 0 0 0 22px rgb(232 85 62 / 0); }
+}
+.pulse-ring { animation: pulse-ring 2s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-ring { animation: none; }
 }

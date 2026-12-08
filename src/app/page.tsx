@@ -1,69 +1,114 @@
-import Image from "next/image";
+import { Suspense } from "react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { HELPLINES } from "@/lib/status";
+
+const STEPS = [
+  { n: "1", title: "Report in a minute", text: "Add a photo, drop a pin, tell us what's wrong." },
+  { n: "2", title: "Nearby teams are alerted", text: "The closest rescue teams get your report at once." },
+  { n: "3", title: "Follow it to the end", text: "See every step, until the animal is safe." },
+];
+
+// Small pieces that depend on who is signed in load separately,
+// so the rest of the page appears instantly.
+async function SignInHint() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  return user ? (
+    <p className="mt-5 text-sm">
+      <Link href="/cases" className="font-medium text-teal-deep underline underline-offset-4">
+        See my cases
+      </Link>
+    </p>
+  ) : (
+    <p className="mt-5 text-sm text-muted">
+      You&apos;ll be asked to sign in first, so we can keep you updated on the case.
+    </p>
+  );
+}
+
+async function PartnerCount() {
+  const supabase = await createClient();
+  const { count } = await supabase.from("organizations").select("id", { count: "exact", head: true });
+  return <>{count ? ` (${count} registered so far)` : ""}</>;
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="mx-auto max-w-3xl px-5 pb-16">
+      <section className="py-12 text-center sm:py-16">
+        <p className="mb-3 text-sm font-medium uppercase tracking-widest text-teal">New Delhi</p>
+        <h1 className="text-4xl font-semibold leading-tight text-teal-deep sm:text-5xl">
+          Seen an animal in trouble?
+          <br />
+          Help it in minutes.
+        </h1>
+        <p className="mx-auto mt-4 max-w-xl text-lg text-muted">
+          Report an injured animal, get it to a nearby rescue team, and see what happens to it afterwards.
+        </p>
+
+        <div className="mt-10 flex justify-center">
+          <Link
+            href="/report"
+            className="pulse-ring grid h-44 w-44 place-items-center rounded-full bg-coral text-center font-display text-2xl font-semibold text-white shadow-lg transition hover:bg-coral-deep active:scale-95"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            Report
+            <br />
+            now
+          </Link>
         </div>
-      </main>
+        <Suspense fallback={<p className="mt-5 h-5" />}>
+          <SignInHint />
+        </Suspense>
+      </section>
+
+      <section className="rounded-2xl border border-marigold/50 bg-marigold-soft p-5 text-sm leading-relaxed">
+        <p className="font-semibold text-ink">Prototype notice</p>
+        <p className="mt-1 text-ink/80">
+          We&apos;re still onboarding rescue partners in Delhi
+          <Suspense fallback={null}>
+            <PartnerCount />
+          </Suspense>
+          , so a report may not be answered yet. In an emergency, please also call a local animal helpline.
+        </p>
+        {HELPLINES.length > 0 ? (
+          <ul className="mt-2 space-y-1">
+            {HELPLINES.map((h) => (
+              <li key={h.phone}>
+                <a href={`tel:${h.phone}`} className="font-medium text-teal-deep underline">
+                  {h.name}: {h.phone}
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-ink/60">Verified helpline numbers will appear here.</p>
+        )}
+      </section>
+
+      <section className="mt-12">
+        <h2 className="mb-5 text-center text-2xl font-semibold text-teal-deep">How it works</h2>
+        <ol className="grid gap-4 sm:grid-cols-3">
+          {STEPS.map((s) => (
+            <li key={s.n} className="rounded-2xl border border-line bg-paper p-5">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-teal-soft font-display font-semibold text-teal-deep">
+                {s.n}
+              </span>
+              <h3 className="mt-3 text-lg font-semibold">{s.title}</h3>
+              <p className="mt-1 text-sm text-muted">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <p className="mt-10 text-center text-sm text-muted">
+        Are you a rescue team or NGO?{" "}
+        <Link href="/join" className="font-medium text-teal-deep underline underline-offset-4">
+          Join as a responder
+        </Link>
+      </p>
     </div>
   );
 }
