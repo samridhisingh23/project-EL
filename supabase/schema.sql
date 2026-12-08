@@ -133,6 +133,14 @@ create policy events_read on public.case_events for select using (public.can_see
 create policy alerts_read on public.case_alerts for select
   using (org_id in (select public.my_org_ids()) or public.is_admin());
 
+-- ---------------------------------------------------------------- table access
+-- Newer Supabase projects do not give the API roles access to new tables
+-- automatically. Row level security above still decides which rows are visible.
+grant usage on schema public to anon, authenticated;
+grant select on public.organizations to anon, authenticated;
+grant insert on public.organizations to authenticated;
+grant select on public.profiles, public.cases, public.case_events, public.case_alerts to authenticated;
+
 -- ---------------------------------------------------------------- actions
 create function public.distance_km(lat1 double precision, lng1 double precision,
                                    lat2 double precision, lng2 double precision)

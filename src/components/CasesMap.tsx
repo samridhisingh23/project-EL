@@ -19,6 +19,7 @@ export default function CasesMap({ points }: { points: MapPoint[] }) {
 
   useEffect(() => {
     if (!el.current) return;
+    maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
     const m = new maplibregl.Map({
       container: el.current,
       style: {

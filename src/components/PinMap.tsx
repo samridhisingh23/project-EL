@@ -26,6 +26,7 @@ export default function PinMap({ value, onChange, className }: Props) {
 
   useEffect(() => {
     if (!el.current) return;
+    maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
     const m = new maplibregl.Map({
       container: el.current,
       style: {
