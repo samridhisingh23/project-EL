@@ -8,6 +8,18 @@ export default async function Header() {
     data: { user },
   } = await supabase.auth.getUser();
 
+  // Extra links for approved responders and admins.
+  let isResponder = false;
+  let isAdmin = false;
+  if (user) {
+    const [{ count }, { data: profile }] = await Promise.all([
+      supabase.from("organizations").select("id", { count: "exact", head: true }).eq("owner_id", user.id).eq("status", "approved"),
+      supabase.from("profiles").select("role").eq("id", user.id).maybeSingle(),
+    ]);
+    isResponder = (count ?? 0) > 0;
+    isAdmin = profile?.role === "admin";
+  }
+
   return (
     <header className="border-b border-line bg-paper/80 backdrop-blur">
       <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-3">
@@ -20,6 +32,16 @@ export default async function Header() {
         <nav className="flex items-center gap-4 text-sm font-medium">
           {user ? (
             <>
+              {isAdmin && (
+                <Link href="/admin" className="text-teal-deep hover:underline">
+                  Admin
+                </Link>
+              )}
+              {isResponder && (
+                <Link href="/responder" className="text-teal-deep hover:underline">
+                  Responder
+                </Link>
+              )}
               <Link href="/cases" className="text-teal-deep hover:underline">
                 My cases
               </Link>
